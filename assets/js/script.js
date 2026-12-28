@@ -17,6 +17,7 @@ let heroIndex = 0;
 document.addEventListener("DOMContentLoaded", () => {
   loadGalleryPhotos();
   setupPagination();
+  setupGalleryResize();
   setupPreviewModal();
   initHeroSlider();
 });
@@ -36,14 +37,13 @@ async function loadGalleryPhotos() {
 
     const photosData = await response.json();
 
-    allPhotos = photosData.map((item) => {
-      const filename = item.path.split("/").pop();
-      return {
-        src: item.path,
-        tag: item.name,
-        filename: filename,
-      };
-    });
+    allPhotos = photosData
+      .filter((item) => item && typeof item.path === "string" && item.path.trim())
+      .map((item) => ({
+        // Keep paths relative so the same data works at a GitHub Pages project URL.
+        src: item.path.trim(),
+        tag: typeof item.name === "string" ? item.name.trim() : "",
+      }));
 
     if (allPhotos.length === 0) {
       const container = document.getElementById("fotogallery-con");
@@ -74,127 +74,129 @@ function renderGalleryPage(page) {
   const endIdx = startIdx + PHOTOS_PER_PAGE;
   const pagePhotos = allPhotos.slice(startIdx, endIdx);
 
-  pagePhotos.forEach((photo, index) => {
+  pagePhotos.forEach((photo) => {
     const photoEl = document.createElement("div");
     photoEl.className = "group relative overflow-hidden rounded-2xl aspect-square cursor-pointer";
-    photoEl.innerHTML = `
-      <div class="skeleton absolute inset-0 rounded-2xl"></div>
-      <img
-        src="${photo.src}"
-        alt="${photo.tag}"
-        loading="lazy"
-        decoding="async"
-        class="gallery-img relative w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-        onload="this.classList.add('loaded'); const sk = this.previousElementSibling; if (sk) sk.remove();"
-        onerror="const sk = this.previousElementSibling; if (sk) sk.remove(); this.parentElement.style.opacity='0.5'; this.parentElement.title='Obrázok sa nepodarilo načítať';"
-      />
-      <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
-        <span class="text-white font-medium">${photo.tag}</span>
-      </div>
-    `;
+    const skeleton = document.createElement("div");
+    skeleton.className = "skeleton absolute inset-0 rounded-2xl";
+    const image = document.createElement("img");
+    image.src = photo.src;
+    image.alt = photo.tag || "Fotografia z galérie jaslí";
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.className = "gallery-img relative w-full h-full object-cover transition-transform duration-500 group-hover:scale-110";
+    image.addEventListener("load", () => {
+      image.classList.add("loaded");
+      skeleton.remove();
+    }, { once: true });
+    image.addEventListener("error", () => {
+      photoEl.remove();
+      allPhotos = allPhotos.filter((item) => item !== photo);
+      totalPages = Math.max(1, Math.ceil(allPhotos.length / PHOTOS_PER_PAGE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (allPhotos.length === 0) {
+        container.innerHTML = '<p class="col-span-full text-center text-gray-500 py-8">Fotografie sa nepodarilo načítať</p>';
+      } else {
+        renderGalleryPage(currentPage);
+      }
+      updatePaginationButtons();
+    }, { once: true });
+    photoEl.append(skeleton, image);
+    if (photo.tag) {
+      const caption = document.createElement("div");
+      caption.className = "absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4";
+      const label = document.createElement("span");
+      label.className = "text-white font-medium select-none pointer-events-none";
+      label.textContent = photo.tag;
+      caption.appendChild(label);
+      photoEl.appendChild(caption);
+    }
 
     photoEl.addEventListener("click", () => openPreview(photo, allPhotos));
     container.appendChild(photoEl);
   });
 
-  if (totalPages > 1 && pagePhotos.length < PHOTOS_PER_PAGE) {
-    const placeholders = PHOTOS_PER_PAGE - pagePhotos.length;
-    for (let i = 0; i < placeholders; i += 1) {
-      const placeholderEl = document.createElement("div");
-      placeholderEl.className = "rounded-2xl aspect-square opacity-0 pointer-events-none";
-      container.appendChild(placeholderEl);
-    }
+  updateGallerySpacers(pagePhotos.length);
+
+}
+
+// Keep at least two grid rows without inserting gaps between real photos.
+function updateGallerySpacers(photoCount) {
+  const container = document.getElementById("fotogallery-con");
+  if (!container) return;
+  container.querySelectorAll(".gallery-spacer").forEach((spacer) => spacer.remove());
+
+  const columns = window.innerWidth >= 1024 ? 3 : window.innerWidth >= 640 ? 2 : 1;
+  const minimumSlots = columns * 2;
+  const spacerCount = Math.max(0, minimumSlots - photoCount);
+  for (let i = 0; i < spacerCount; i += 1) {
+    const spacer = document.createElement("div");
+    spacer.className = "gallery-spacer aspect-square";
+    spacer.setAttribute("aria-hidden", "true");
+    container.appendChild(spacer);
   }
+}
+
+function setupGalleryResize() {
+  let resizeScheduled = false;
+  window.addEventListener("resize", () => {
+    if (resizeScheduled) return;
+    resizeScheduled = true;
+    window.requestAnimationFrame(() => {
+      resizeScheduled = false;
+      const visiblePhotoCount = Math.min(
+        PHOTOS_PER_PAGE,
+        Math.max(0, allPhotos.length - (currentPage - 1) * PHOTOS_PER_PAGE),
+      );
+      updateGallerySpacers(visiblePhotoCount);
+    });
+  }, { passive: true });
 }
 
 // Setup pagination functionality
 function setupPagination() {
-  const paginationContainer = document.querySelector(".flex.justify-center.items-center.gap-2");
-
-  if (!paginationContainer) return;
-
-  const prevBtn = paginationContainer.querySelector("button:first-child");
-  const nextBtn = paginationContainer.querySelector("button:last-child");
-  const pageButtons = paginationContainer.querySelectorAll("button:not(:first-child):not(:last-child)");
-
-  // Previous button
-  if (prevBtn) {
-    prevBtn.addEventListener("click", () => {
-      const newPage = currentPage > 1 ? currentPage - 1 : totalPages;
-      renderGalleryPage(newPage);
+  const pagination = document.getElementById("gallery-pagination");
+  if (!pagination) return;
+  pagination.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-page]");
+    if (!button) return;
+    const page = Number(button.dataset.page);
+    if (Number.isInteger(page) && page >= 1 && page <= totalPages) {
+      renderGalleryPage(page);
       updatePaginationButtons();
-    });
-  }
-
-  // Next button
-  if (nextBtn) {
-    nextBtn.addEventListener("click", () => {
-      const newPage = currentPage < totalPages ? currentPage + 1 : 1;
-      renderGalleryPage(newPage);
-      updatePaginationButtons();
-    });
-  }
-
-  // Number buttons
-  pageButtons.forEach((btn, index) => {
-    const pageNum = index + 1;
-    btn.addEventListener("click", () => {
-      if (pageNum <= totalPages) {
-        renderGalleryPage(pageNum);
-        updatePaginationButtons();
-      }
-    });
+    }
   });
 }
 
 // Update pagination button states
 function updatePaginationButtons() {
-  const paginationContainer = document.querySelector(".flex.justify-center.items-center.gap-2");
+  const pagination = document.getElementById("gallery-pagination");
+  if (!pagination) return;
+  pagination.replaceChildren();
+  pagination.style.display = totalPages <= 1 ? "none" : "flex";
+  if (totalPages <= 1) return;
 
-  if (!paginationContainer) return;
-
-  const buttons = paginationContainer.querySelectorAll("button");
-
-  buttons.forEach((btn, index) => {
-    // First button (prev)
-    if (index === 0) {
-      btn.disabled = false;
-      btn.style.opacity = "1";
-      return;
-    }
-
-    // Last button (next)
-    if (index === buttons.length - 1) {
-      btn.disabled = false;
-      btn.style.opacity = "1";
-      return;
-    }
-
-    // Number buttons
-    const pageNum = index;
-    if (pageNum <= totalPages) {
-      btn.style.display = "flex";
-      if (pageNum === currentPage) {
-        btn.classList.remove(
-          "bg-white",
-          "text-[var(--dark-text-color)]",
-          "hover:bg-[var(--primary-color)]",
-          "hover:text-white",
-        );
-        btn.classList.add("bg-[var(--primary-color)]", "text-white");
-      } else {
-        btn.classList.remove("bg-[var(--primary-color)]", "text-white");
-        btn.classList.add(
-          "bg-white",
-          "text-[var(--dark-text-color)]",
-          "hover:bg-[var(--primary-color)]",
-          "hover:text-white",
-        );
-      }
+  const makeButton = (label, page, ariaLabel) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.page = String(page);
+    button.setAttribute("aria-label", ariaLabel);
+    button.className = "cursor-pointer select-none min-w-10 h-10 px-3 rounded-full flex items-center justify-center transition-colors shadow-sm";
+    button.textContent = label;
+    return button;
+  };
+  pagination.appendChild(makeButton("‹", currentPage > 1 ? currentPage - 1 : totalPages, "Predchádzajúca strana"));
+  for (let page = 1; page <= totalPages; page += 1) {
+    const button = makeButton(String(page), page, `Strana ${page}`);
+    if (page === currentPage) {
+      button.classList.add("bg-[var(--primary-color)]", "text-white");
+      button.setAttribute("aria-current", "page");
     } else {
-      btn.style.display = "none";
+      button.classList.add("bg-white", "text-[var(--dark-text-color)]", "hover:bg-[var(--primary-color)]", "hover:text-white");
     }
-  });
+    pagination.appendChild(button);
+  }
+  pagination.appendChild(makeButton("›", currentPage < totalPages ? currentPage + 1 : 1, "Ďalšia strana"));
 }
 
 // Setup preview modal
@@ -203,7 +205,7 @@ function setupPreviewModal() {
   if (modal) {
     // Click outside to close
     modal.addEventListener("click", (e) => {
-      if (e.target === modal) closePreview();
+      if (e.target.id !== "preview-image" && !e.target.closest("button")) closePreview();
     });
 
     // Escape key to close
@@ -288,6 +290,49 @@ function initHeroSlider() {
 
 // Mobile menu toggle
 document.addEventListener("DOMContentLoaded", () => {
+  setupScrollSpy();
+});
+
+// Highlight the navigation item for the section currently in view.
+function setupScrollSpy() {
+  const navLinks = Array.from(document.querySelectorAll('#global-header a[href^="#"]'))
+    .filter((link) => link.getAttribute("href").length > 1);
+  const sections = navLinks
+    .map((link) => document.getElementById(link.getAttribute("href").slice(1)))
+    .filter((section, index, list) => section && list.indexOf(section) === index);
+  if (!sections.length) return;
+
+  const setActiveSection = (sectionId) => {
+    navLinks.forEach((link) => {
+      const active = link.getAttribute("href") === `#${sectionId}`;
+      if (active) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  };
+
+  let scheduled = false;
+  const updateActiveSection = () => {
+    scheduled = false;
+    // Keep the last section that crossed this line active, including in any gap.
+    const marker = window.scrollY + document.getElementById("global-header").offsetHeight + 24;
+    let activeSection = null;
+    sections.forEach((section) => {
+      if (section.getBoundingClientRect().top + window.scrollY <= marker) activeSection = section;
+    });
+    if (activeSection) setActiveSection(activeSection.id);
+    else navLinks.forEach((link) => link.removeAttribute("aria-current"));
+  };
+  const scheduleUpdate = () => {
+    if (scheduled) return;
+    scheduled = true;
+    window.requestAnimationFrame(updateActiveSection);
+  };
+  window.addEventListener("scroll", scheduleUpdate, { passive: true });
+  window.addEventListener("resize", scheduleUpdate);
+  updateActiveSection();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
   const mobileMenuToggle = document.getElementById("mobile-menu-toggle");
   const mobileMenu = document.getElementById("mobile-menu");
 
@@ -369,84 +414,37 @@ document.addEventListener("DOMContentLoaded", () => {
   const mainSections = ["hero", "o-nas", "fotogaleria", "stravovanie", "cennik", "informacie", "dokumenty", "kontakt"];
   const legalSections = ["ochrana-udajov", "podmienky-pouzivania"];
 
-  // Handle all link clicks
+  const showPageForHash = (hash) => {
+    const legalPage = legalSections.includes(hash) ? hash : null;
+    mainSections.forEach((sectionId) => {
+      const section = document.getElementById(sectionId);
+      if (section) section.classList.toggle("hidden", Boolean(legalPage));
+    });
+    legalSections.forEach((sectionId) => {
+      const section = document.getElementById(sectionId);
+      if (section) section.classList.toggle("hidden", sectionId !== legalPage);
+    });
+  };
+
   document.addEventListener("click", (e) => {
     const link = e.target.closest("a[href^='#']");
     if (!link) return;
 
     const hash = link.getAttribute("href").substring(1);
-
-    // If clicking on a legal section link
     if (legalSections.includes(hash)) {
       e.preventDefault();
-
-      // Hide all main sections
-      mainSections.forEach((sectionId) => {
-        const section = document.getElementById(sectionId);
-        if (section) section.classList.add("hidden");
-      });
-
-      // Hide all legal sections first
-      legalSections.forEach((sectionId) => {
-        const section = document.getElementById(sectionId);
-        if (section) section.classList.add("hidden");
-      });
-
-      // Show the clicked legal section
-      const targetSection = document.getElementById(hash);
-      if (targetSection) {
-        targetSection.classList.remove("hidden");
-        // Scroll to top
-        window.scrollTo({ top: 0, behavior: "smooth" });
+      if (window.location.hash !== `#${hash}`) {
+        window.history.pushState(null, "", `#${hash}`);
       }
-    } else if (hash && !legalSections.includes(hash)) {
-      // If clicking on any other link (main sections)
-      // Hide all legal sections
-      legalSections.forEach((sectionId) => {
-        const section = document.getElementById(sectionId);
-        if (section) section.classList.add("hidden");
-      });
-
-      // Show all main sections
-      mainSections.forEach((sectionId) => {
-        const section = document.getElementById(sectionId);
-        if (section) section.classList.remove("hidden");
-      });
+      showPageForHash(hash);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (hash) {
+      showPageForHash(hash);
     }
   });
 
-  // Handle browser back/forward buttons
-  window.addEventListener("hashchange", () => {
-    const hash = window.location.hash.substring(1);
-
-    if (legalSections.includes(hash)) {
-      // Hide main sections, show legal section
-      mainSections.forEach((sectionId) => {
-        const section = document.getElementById(sectionId);
-        if (section) section.classList.add("hidden");
-      });
-
-      legalSections.forEach((sectionId) => {
-        const section = document.getElementById(sectionId);
-        if (section) {
-          if (sectionId === hash) {
-            section.classList.remove("hidden");
-          } else {
-            section.classList.add("hidden");
-          }
-        }
-      });
-    } else {
-      // Show main sections, hide legal sections
-      legalSections.forEach((sectionId) => {
-        const section = document.getElementById(sectionId);
-        if (section) section.classList.add("hidden");
-      });
-
-      mainSections.forEach((sectionId) => {
-        const section = document.getElementById(sectionId);
-        if (section) section.classList.remove("hidden");
-      });
-    }
-  });
+  const syncPageToHash = () => showPageForHash(window.location.hash.substring(1));
+  window.addEventListener("hashchange", syncPageToHash);
+  window.addEventListener("popstate", syncPageToHash);
+  syncPageToHash();
 });

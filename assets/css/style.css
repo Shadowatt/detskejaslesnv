@@ -31,6 +31,52 @@ section {
   scroll-margin-top: 80px;
 }
 
+#global-header nav a[aria-current="location"]:not([href="#kontakt"]) {
+  color: var(--primary-color);
+}
+
+#global-header nav a {
+  transition: color 220ms ease, background-color 220ms ease;
+}
+
+#global-header nav a[href="#kontakt"][aria-current="location"] {
+  background-color: var(--primary-button-hover-bg-color);
+}
+
+#mobile-menu a[aria-current="location"] {
+  color: var(--dark-text-color);
+  background-color: var(--medium-background-color);
+  border-radius: 0.5rem;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+#mobile-menu a {
+  transition: color 220ms ease, background-color 220ms ease, padding 220ms ease;
+}
+
+/* Small, quiet lift for content cards. Gallery tiles stay in place on hover. */
+section .bg-white.rounded-2xl[class*="shadow-"],
+section .bg-white.rounded-3xl[class*="shadow-"] {
+  transition: transform 180ms ease-out;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  section .bg-white.rounded-2xl[class*="shadow-"]:hover,
+  section .bg-white.rounded-3xl[class*="shadow-"]:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #global-header nav a,
+  #mobile-menu a,
+  section .bg-white.rounded-2xl[class*="shadow-"],
+  section .bg-white.rounded-3xl[class*="shadow-"] {
+    transition: none;
+  }
+}
+
 html {
   scroll-behavior: smooth;
   min-height: 100svh;
@@ -59,6 +105,11 @@ html {
 
 .gallery-img.loaded {
   opacity: 1;
+}
+
+.gallery-spacer {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

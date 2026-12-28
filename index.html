@@ -30,9 +30,9 @@
       content="Vytvárame bezpečné a inšpiratívne prostredie pre rozvoj vašich detí. Kvalifikovaný personál, priestranné priestory a individuálny prístup k deťom do 3 rokov v Spišskej Novej Vsi."
     />
     <meta property="og:url" content="https://detskejaslesnv.sk/" />
-    <meta property="og:image" content="https://detskejaslesnv.sk/assets/images/hero/hero.jpeg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image" content="https://detskejaslesnv.sk/assets/images/hero/hero1.jpeg" />
+    <meta property="og:image:width" content="1284" />
+    <meta property="og:image:height" content="946" />
     <meta property="og:image:alt" content="Jasle P. Jilemnického - Spišská Nová Ves" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Jasle Spišská Nová Ves | Starostlivosť o deti do 3 rokov" />
@@ -40,7 +40,7 @@
       name="twitter:description"
       content="Vytvárame bezpečné a inšpiratívne prostredie pre rozvoj vašich detí. Kvalifikovaný personál, priestranné priestory a individuálny prístup k deťom do 3 rokov v Spišskej Novej Vsi."
     />
-    <meta name="twitter:image" content="https://detskejaslesnv.sk/assets/images/hero/hero.jpeg" />
+    <meta name="twitter:image" content="https://detskejaslesnv.sk/assets/images/hero/hero1.jpeg" />
 
     <link rel="icon" href="./assets/images/logo/logo.svg" type="image/svg+xml">
     <link rel="alternate icon" href="./assets/images/logo/favicon.ico">
@@ -102,7 +102,7 @@
       referrerpolicy="no-referrer"
     />
 
-    <link rel="preload" as="image" href="./assets/images/hero/hero.jpeg" fetchpriority="high" />
+    <link rel="preload" as="image" href="./assets/images/hero/hero1.jpeg" fetchpriority="high" />
 
     <script src="https://cdn.tailwindcss.com/"></script>
     <link rel="stylesheet" href="./assets/css/style.css" />
@@ -111,7 +111,7 @@
     <header id="global-header" class="fixed top-0 left-0 right-0 z-50 bg-white shadow-sm">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-20">
-          <a href="#" class="flex items-center">
+          <a href="#hero" class="flex items-center" aria-label="Späť na úvodnú stránku">
             <img src="./assets/images/logo/full-logo.svg" alt="Jasle P. Jilemnického" class="h-16" />
           </a>
 
@@ -405,43 +405,7 @@
 
     <div id="fotogallery-con" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8"></div>
 
-    <div class="relative z-10 flex justify-center items-center gap-2 mb-4">
-      <button
-        onclick="goToPage(currentPage - 1)"
-        aria-label="Predchádzajúca strana"
-        class="cursor-pointer select-none w-10 h-10 rounded-full bg-white text-[var(--dark-text-color)] flex items-center justify-center hover:bg-[var(--primary-color)] hover:text-white transition-colors shadow-sm"
-      >
-        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-      </button>
-      <button
-        onclick="goToPage(1)"
-        data-page="1"
-        class="page-btn cursor-pointer select-none w-10 h-10 rounded-full bg-[var(--primary-color)] text-white flex items-center justify-center"
-      >
-        1
-      </button>
-      <button
-        onclick="goToPage(2)"
-        data-page="2"
-        class="page-btn cursor-pointer select-none w-10 h-10 rounded-full bg-white text-[var(--dark-text-color)] flex items-center justify-center hover:bg-[var(--primary-color)] hover:text-white transition-colors shadow-sm"
-      >
-        2
-      </button>
-      <button
-        onclick="goToPage(3)"
-        data-page="3"
-        class="page-btn cursor-pointer select-none w-10 h-10 rounded-full bg-white text-[var(--dark-text-color)] flex items-center justify-center hover:bg-[var(--primary-color)] hover:text-white transition-colors shadow-sm"
-      >
-        3
-      </button>
-      <button
-        onclick="goToPage(currentPage + 1)"
-        aria-label="Ďalšia strana"
-        class="cursor-pointer select-none w-10 h-10 rounded-full bg-white text-[var(--dark-text-color)] flex items-center justify-center hover:bg-[var(--primary-color)] hover:text-white transition-colors shadow-sm"
-      >
-        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-      </button>
-    </div>
+    <div id="gallery-pagination" class="relative z-10 flex justify-center items-center gap-2 mb-4" aria-label="Stránkovanie galérie"></div>
 
     <!-- Photo Preview Modal -->
     <div
@@ -609,6 +573,7 @@
               </p>
               <a
                 target="_blank"
+                rel="noopener noreferrer"
                 href="https://www.eskoly.sk/pjilemnickeho2"
                 class="inline-flex items-center gap-2 bg-[var(--primary-color)] text-white px-6 py-3 rounded-[var(--button-rounded-radius)] font-semibold hover:bg-[var(--primary-button-hover-bg-color)] transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5 mb-4"
               >
@@ -1230,6 +1195,13 @@
     <!-- Ochrana údajov -->
     <section id="ochrana-udajov" class="pt-32 pb-20 bg-white hidden min-h-screen">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <a
+          href="#footer"
+          class="group mb-7 inline-flex items-center gap-2 rounded-full border border-[var(--light-border-color)] bg-[var(--light-background-color)] px-4 py-2.5 text-sm font-semibold text-[var(--dark-text-color)] transition-colors hover:bg-[var(--medium-background-color)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary-color)]"
+        >
+          <i class="fa-solid fa-arrow-left text-[var(--primary-color)] transition-transform group-hover:-translate-x-0.5" aria-hidden="true"></i>
+          Späť na stránku
+        </a>
         <h1
           class="text-4xl sm:text-5xl font-bold text-[var(--dark-text-color)] mb-8"
           style="font-family: var(--font-family-heading)"
@@ -1239,7 +1211,7 @@
 
         <div class="prose prose-lg max-w-none text-[var(--gray-text-color)]">
           <p class="mb-6 text-lg">
-            Tento web nezbiera žiadne osobné údaje. Jediný spôsob, ako môžete kontaktovať naše jasle, je:
+            Tento web nemá kontaktné formuláre a neukladá údaje zadané návštevníkmi. Jasle môžete kontaktovať:
           </p>
 
           <ul class="space-y-3 mb-8">
@@ -1262,7 +1234,16 @@
             sú ukladané ani spracúvané na serveri webu.
           </p>
 
-          <p class="mb-8">Web nepoužíva cookies na sledovanie návštevníkov.</p>
+          <p class="mb-6">
+            Fotografie detí v galérii sú zverejnené so súhlasom ich zákonných zástupcov.
+          </p>
+
+          <p class="mb-8">
+            Web nepoužíva vlastnú analytiku ani reklamné cookies. Na zobrazenie mapy, písiem a ikon využíva externé
+            služby (Google Maps, Google Fonts, Font Awesome cez cdnjs/Cloudflare a Tailwind CSS CDN). Pri načítaní môžu
+            tieto služby spracúvať technické údaje, napríklad IP adresu a údaje o prehliadači, podľa svojich zásad
+            ochrany súkromia.
+          </p>
 
           <div class="bg-[var(--light-background-color)] rounded-2xl p-6 border border-[var(--light-border-color)]">
             <h3 class="font-bold text-[var(--dark-text-color)] mb-3">Prevádzkovateľ:</h3>
@@ -1270,15 +1251,6 @@
             <p><strong>Kontakt:</strong> detskejaslesnv@gmail.com, <a href="tel:+421534421797">053/44 217 97</a></p>
           </div>
 
-          <div class="mt-10">
-            <a
-              href="#hero"
-              class="inline-flex items-center gap-2 text-[var(--primary-color)] font-semibold hover:text-[var(--primary-button-hover-bg-color)] transition-colors"
-            >
-              <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-              Späť na hlavnú stránku
-            </a>
-          </div>
         </div>
       </div>
     </section>
@@ -1286,6 +1258,13 @@
     <!-- Podmienky používania -->
     <section id="podmienky-pouzivania" class="pt-32 pb-20 bg-white hidden min-h-screen">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <a
+          href="#footer"
+          class="group mb-7 inline-flex items-center gap-2 rounded-full border border-[var(--light-border-color)] bg-[var(--light-background-color)] px-4 py-2.5 text-sm font-semibold text-[var(--dark-text-color)] transition-colors hover:bg-[var(--medium-background-color)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary-color)]"
+        >
+          <i class="fa-solid fa-arrow-left text-[var(--primary-color)] transition-transform group-hover:-translate-x-0.5" aria-hidden="true"></i>
+          Späť na stránku
+        </a>
         <h1
           class="text-4xl sm:text-5xl font-bold text-[var(--dark-text-color)] mb-8"
           style="font-family: var(--font-family-heading)"
@@ -1325,15 +1304,6 @@
             </li>
           </ul>
 
-          <div class="mt-10">
-            <a
-              href="#hero"
-              class="inline-flex items-center gap-2 text-[var(--primary-color)] font-semibold hover:text-[var(--primary-button-hover-bg-color)] transition-colors"
-            >
-              <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-              Späť na hlavnú stránku
-            </a>
-          </div>
         </div>
       </div>
     </section>
@@ -1342,7 +1312,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid md:grid-cols-3 gap-12 mb-12">
           <div class="mr-16">
-            <a href="#" class="inline-block mb-4">
+            <a href="#hero" class="inline-block mb-4" aria-label="Späť na úvodnú stránku">
               <img src="./assets/images/logo/full-logo.svg" alt="Jasle P. Jilemnického" class="h-20" />
             </a>
             <p class="text-[var(--gray-text-color)]">
@@ -1354,7 +1324,7 @@
             <h4 class="text-lg font-bold text-[var(--dark-text-color)] mb-4">Rýchle odkazy</h4>
             <ul class="space-y-2">
               <li>
-                <a href="#" class="text-[var(--gray-text-color)] hover:text-[var(--primary-color)] transition-colors"
+                <a href="#hero" class="text-[var(--gray-text-color)] hover:text-[var(--primary-color)] transition-colors"
                   >Úvod</a
                 >
               </li>
